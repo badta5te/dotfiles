@@ -10,3 +10,70 @@ ruby = "latest"
 
 [settings]
 idiomatic_version_file_enable_tools = ["ruby", "node"]
+# The repo mirrors $HOME, so every [dotfiles] entry without a source resolves
+# to the same path under this root: ~/.zshrc -> ~/dotfiles/.zshrc.
+dotfiles.root = "~/dotfiles"
+dotfiles.default_mode = "symlink"
+
+# Cloned before [dotfiles] is applied. Without a ref, an existing clone is left
+# as is; `mise bootstrap repos update` pulls them.
+[bootstrap.repos]
+"~/.oh-my-zsh" = { url = "https://github.com/ohmyzsh/ohmyzsh.git" }
+"~/.oh-my-zsh/custom/themes/typewritten" = { url = "https://github.com/reobin/typewritten.git" }
+"~/.oh-my-zsh/custom/plugins/you-should-use" = { url = "https://github.com/MichaelAquilina/zsh-you-should-use.git" }
+"~/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting" = { url = "https://github.com/zsh-users/zsh-syntax-highlighting.git" }
+
+[dotfiles]
+# ~/.zshrc stays a plain file with this one line: installers append to it
+# without touching the repo
+"~/.config/zsh/rc.zsh" = {}
+"~/.zshrc/rc" = { line = "source ~/.config/zsh/rc.zsh" }
+# ~/.local/bin (pipx, claude, cursor-agent) is added in rc.zsh
+"~/.zprofile/brew" = { line = 'eval "$(/opt/homebrew/bin/brew shellenv)"', position = "prepend" }
+"~/.gitconfig" = {}
+"~/.gitignore_global" = {}
+"~/.config/git/allowed_signers" = {}
+"~/.tmux.conf" = {}
+"~/.config/nvim" = {}
+"~/.config/ghostty" = {}
+# The whole directory: Karabiner doesn't notice changes to a symlinked
+# karabiner.json. Its automatic_backups/ end up in the repo, gitignored.
+"~/.config/karabiner" = {}
+"~/.config/mise/config.toml" = {}
+# typewritten's install step: oh-my-zsh looks for themes one level up
+"~/.oh-my-zsh/custom/themes/typewritten.zsh-theme" = { source = "~/.oh-my-zsh/custom/themes/typewritten/typewritten.zsh-theme" }
+"~/.oh-my-zsh/custom/themes/async" = { source = "~/.oh-my-zsh/custom/themes/typewritten/async.zsh" }
+
+# What the repo cannot set up: logins and system permissions.
+# `mise doctor project` runs these and prints the hint for each failure.
+[doctor.checks.gh]
+description = "gh is authenticated"
+run = "gh auth status"
+hint = "Run `gh auth login`."
+timeout = "10s"
+
+[doctor.checks.heroku]
+description = "heroku is authenticated — git.heroku.com credentials come from it, see .gitconfig"
+run = "heroku auth:whoami"
+hint = "Run `heroku login`."
+timeout = "10s"
+
+[doctor.checks.ssh-agent]
+description = "ssh keys are served by the 1Password agent"
+run = 'grep -q IdentityAgent "$HOME/.ssh/config"'
+hint = "Launch 1Password, turn on the SSH agent and point IdentityAgent at its socket in ~/.ssh/config."
+
+[doctor.checks.commit-signing]
+description = "op-ssh-sign is in place — .gitconfig signs every commit with it"
+run = '[ -x "/Applications/1Password.app/Contents/MacOS/op-ssh-sign" ]'
+hint = "Install 1Password (Brewfile) and sign in."
+
+[doctor.checks.claude-signing]
+description = "the key Claude Code signs commits with exists — GIT_CONFIG_* env in ~/.claude/settings.json"
+run = '[ -f "$HOME/.ssh/claude_signing" ]'
+hint = "ssh-keygen -t ed25519 -N '' -C 'claude-code commit signing' -f ~/.ssh/claude_signing, add the .pub to GitHub as a signing key and to .config/git/allowed_signers."
+
+[doctor.checks.karabiner]
+description = "Karabiner-Elements is running"
+run = "pgrep -q Karabiner-Core-Service"
+hint = "Launch Karabiner-Elements and grant Input Monitoring / Accessibility in System Settings."
