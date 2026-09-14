@@ -13,6 +13,12 @@
 	quotepath = off
 	editor = nvim
 	excludesfile = ~/.gitignore_global
+	pager = delta
+[interactive]
+	diffFilter = delta --color-only
+[delta]
+	navigate = true
+	syntax-theme = Nord
 [credential]
   helper = osxkeychain
 [color]
@@ -44,6 +50,7 @@
 
 [gpg "ssh"]
   program = "/Applications/1Password.app/Contents/MacOS/op-ssh-sign"
+  allowedSignersFile = ~/.config/git/allowed_signers
 
 [commit]
   gpgsign = true
@@ -70,3 +77,7 @@
 	sort = -committerdate
 [help]
 	autocorrect = prompt
+
+# Machine-local overrides (work email, extra credential helpers), not tracked
+[include]
+	path = ~/.gitconfig.local
