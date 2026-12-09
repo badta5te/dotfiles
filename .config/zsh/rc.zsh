@@ -70,5 +70,12 @@ ai() {
 # Machine-local exports and tokens, not tracked
 [[ -f ~/.config/zsh/local.zsh ]] && source ~/.config/zsh/local.zsh
 
-# Last, so mise's tools win over everything above on PATH
-eval "$(mise activate zsh)"
+# Last, so mise's tools win over everything above on PATH.
+# Claude Code runs commands from a snapshot of this shell where mise's
+# precmd/chpwd hooks never fire, so PATH would keep the global tool versions;
+# shims pick the version per directory at exec time instead.
+if [[ -n $CLAUDECODE ]]; then
+  eval "$(mise activate zsh --shims)"
+else
+  eval "$(mise activate zsh)"
+fi
