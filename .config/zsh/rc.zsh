@@ -43,6 +43,8 @@ eval "$(zoxide init zsh)"
 # After oh-my-zsh, so Ctrl-R goes to atuin rather than the fzf plugin.
 # Up arrow keeps the plain zsh history of this shell.
 eval "$(atuin init zsh --disable-up-arrow)"
+# `wt switch` can cd the shell only through this wrapper
+eval "$(wt config shell init zsh)"
 
 # Ghostty uses Nord too; delta reads the same theme from .gitconfig
 export BAT_THEME=Nord
