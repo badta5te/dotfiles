@@ -7,6 +7,8 @@
 node = "latest"
 ruby = "latest"
 "npm:rdrr" = "latest"
+uv = "latest"
+just = "latest"
 
 [settings]
 idiomatic_version_file_enable_tools = ["ruby", "node"]
